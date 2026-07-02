@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="popup.css" />
+  <title>Chrome Recorder</title>
+</head>
+<body>
+  <!-- Production panel (DEBUG_MODE === false) -->
+  <div id="production-panel" hidden>
+    <h1>Chrome Recorder</h1>
+    <p id="prod-status" class="status">Ready</p>
+    <p id="prod-timer" class="timer" hidden>00:00:00</p>
+    <div id="prod-progress-wrap" class="progress-wrap" hidden>
+      <div id="prod-progress-bar" class="progress-bar"></div>
+    </div>
+    <p id="prod-progress-text" class="progress-text" hidden>0%</p>
+    <button id="prod-primary" class="primary">Start Recording</button>
+    <button id="prod-retry" hidden>Retry Upload</button>
+    <button id="prod-reset" hidden>Record Again</button>
+  </div>
+
+  <!-- Developer panel (DEBUG_MODE === true) — preserves all Phase 1-8 controls -->
+  <div id="debug-panel" hidden>
+    <h1>Chrome Recorder MVP — Debug</h1>
+    <button id="start">START</button>
+    <button id="stop">STOP</button>
+    <button id="ping">PING</button>
+    <button id="create-offscreen">CREATE OFFSCREEN</button>
+    <button id="ping-offscreen">PING OFFSCREEN</button>
+    <button id="acquire-tab">ACQUIRE TAB STREAM</button>
+    <button id="stream-status">GET STREAM STATUS</button>
+    <button id="start-recording">START RECORDING</button>
+    <button id="stop-recording">STOP RECORDING</button>
+    <button id="recording-status">GET RECORDING STATUS</button>
+    <button id="download-recording">DOWNLOAD RECORDING</button>
+    <button id="upload-queue-status">GET UPLOAD QUEUE STATUS</button>
+    <button id="clear-upload-queue">CLEAR UPLOAD QUEUE</button>
+    <button id="start-upload">START UPLOAD</button>
+    <button id="upload-status">GET UPLOAD STATUS</button>
+    <p id="status">Status: Ready</p>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

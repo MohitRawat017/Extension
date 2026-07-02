@@ -1,0 +1,31 @@
+services:
+
+  minio:
+
+    image: quay.io/minio/minio
+
+    container_name: minio
+
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: admin12345
+      # Bucket-notification webhook target "RECORDINGS" -> arn:minio:sqs::RECORDINGS:webhook.
+      # Endpoint is the FastAPI backend on the host; Docker Desktop resolves host.docker.internal.
+      MINIO_NOTIFY_WEBHOOK_ENABLE_RECORDINGS: "on"
+      MINIO_NOTIFY_WEBHOOK_ENDPOINT_RECORDINGS: "http://host.docker.internal:8000/api/v1/webhooks/minio"
+
+    # Lets host.docker.internal resolve on Linux engines (no-op on Docker Desktop).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    command: server /data --console-address ":9001"
+
+    volumes:
+      - minio_data:/data
+
+volumes:
+  minio_data:

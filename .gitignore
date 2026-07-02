@@ -13,3 +13,7 @@ wheels/
 infrastructure/.env
 
 *.env
+skills 
+handover.md 
+Agents.md 
+plan/

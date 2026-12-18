@@ -64,13 +64,15 @@ docker compose up -d
 ```
 
 MinIO runs at `http://localhost:9000` (API) and `http://localhost:9001`
-(console) with the development credentials from `docker-compose.yml`
-(`admin` / `admin12345`). The compose file also enables a webhook target that
-points to `http://host.docker.internal:8000/api/v1/webhooks/minio`.
+(console) using the local development credentials configured in
+`infrastructure/docker-compose.yml`. Change those defaults locally before
+non-local use. The compose file also enables a local-only webhook target at
+`http://host.docker.internal:8000/api/v1/webhooks/minio`.
 
 ### 2. Configure backend environment
 
-Create `infrastructure/.env` from the example:
+Create `infrastructure/.env` from the example template and supply your local
+MinIO credentials (matching your local MinIO container):
 
 ```bash
 cp infrastructure/.env.example infrastructure/.env
@@ -78,14 +80,15 @@ cp infrastructure/.env.example infrastructure/.env
 
 ```dotenv
 MINIO_ENDPOINT=http://localhost:9000
-MINIO_ACCESS_KEY=admin
-MINIO_SECRET_KEY=admin12345
+MINIO_ACCESS_KEY=your-local-minio-access-key
+MINIO_SECRET_KEY=your-local-minio-secret-key
 MINIO_BUCKET=recordings
 ```
 
-`backend/config.py` loads these four variables from `infrastructure/.env`
-(relative to the `backend/` directory's parent). The bucket is created
-automatically on the first upload if it does not exist.
+Keep real `.env` files out of Git (`.gitignore` ignores `infrastructure/.env`
+and `*.env`). `backend/config.py` loads these four variables from
+`infrastructure/.env` (relative to the `backend/` directory's parent). The bucket
+is created automatically on the first upload if it does not exist.
 
 ### 3. Run the backend
 
@@ -131,8 +134,10 @@ backend runs on another origin.
 
 ## API
 
-Base URL: `http://localhost:8000`. There is no authentication; use local
-development only.
+Base URL: `http://localhost:8000`. **Local development only:** there is no
+authentication on any endpoint, and `POST /api/v1/webhooks/minio` is an
+unauthenticated webhook without signature or shared-secret verification. Keep
+the backend and webhook off public networks.
 
 | Method | Path | Request | Response |
 |---|---|---|---|
@@ -148,8 +153,8 @@ Upload session state and webhook deduplication state are kept in memory.
 
 ## Tests
 
-Backend (from `backend/`, with `infrastructure/.env` present or the same
-variables exported):
+Backend (from `backend/`, with locally supplied values in `infrastructure/.env`
+or the same variables exported in your shell):
 
 ```bash
 pytest test_upload_router.py test_webhook.py
@@ -177,8 +182,11 @@ node coalesce.test.mjs
 
 ## Limitations
 
-- **Local MVP only:** CORS is `allow_origins=["*"]`, all endpoints are
-  unauthenticated, and the MinIO webhook does not verify a shared secret.
+- **Local development only (keep off public networks):** CORS is
+  `allow_origins=["*"]`, all upload endpoints are unauthenticated, and
+  `POST /api/v1/webhooks/minio` is an unauthenticated webhook that does not
+  verify a shared secret or signature. Keep both the backend and webhook off
+  public networks.
 - **State is in memory:** a backend restart loses in-flight multipart upload
   sessions and webhook deduplication state.
 - **No production hardening:** no persistence, no database, no automated tests
